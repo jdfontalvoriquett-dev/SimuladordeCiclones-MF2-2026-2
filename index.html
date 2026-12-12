@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador AR de ciclones</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="lib/qrcode.js"></script>
+</head>
+<body>
+<div class="page"><div class="wrap">
+  <div class="hero">
+    <h1>🌀 Simulador bimodal de ciclones</h1>
+    <p>Separación gas-sólido en un ciclón: partículas que responden a caudal, tamaño, densidad y geometría con las ecuaciones de Lapple, Leith-Licht, Barth, Dietz y Bohnet. Dos modos: <b>Realidad Aumentada</b> (marcador Hiro) y <b>Web 3D</b>.</p>
+  </div>
+  <div class="cards">
+    <a class="mode" href="ar.html"><div class="big">📷</div><h2>Modo AR</h2><p>Cámara + marcador Hiro impreso. El ciclón aparece sobre el papel y puedes mover las variables.</p></a>
+    <a class="mode" href="web.html"><div class="big">🖥</div><h2>Modo Web 3D</h2><p>Sin cámara ni marcador. Gira y acerca el modelo con el mouse o los dedos.</p></a>
+  </div>
+
+  <div class="box">
+    <h3>Cómo usar el Modo AR</h3>
+    <ol class="steps">
+      <li>Imprime el <a href="img/hiro.png" target="_blank" rel="noopener">marcador Hiro</a> (≥ 8 cm de lado, mate, sin dobleces, con el borde negro completo).</li>
+      <li>Abre <b>Modo AR</b> en el celular (la página debe ser HTTPS) y <b>permite la cámara</b>.</li>
+      <li>Apunta al marcador con buena luz. Usa <b>⏸ PAUSA</b> para congelar el flujo y analizar el sistema.</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3>Código QR de esta página</h3>
+    <div class="qrrow">
+      <div id="qrbox"></div>
+      <div>
+        <p class="note" style="margin-top:0">Se genera con la dirección actual: <code id="qrurl"></code></p>
+        <div class="sel" style="max-width:300px"><label for="qrsel">El QR abre…</label>
+          <select id="qrsel"><option value="index.html">Página de inicio (ambos modos)</option><option value="ar.html">Directo al Modo AR</option><option value="web.html">Directo al Modo Web</option></select></div>
+        <p><button class="btn" id="qrdl">⬇ Descargar QR (PNG)</button></p>
+        <p class="note">Para que funcione desde otros equipos, abre esta página desde la URL pública de GitHub Pages (no desde <code>file://</code> ni <code>localhost</code>).</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">Ecuaciones: «Ecuaciones para diseño de ciclones» · Código: <code>js/cyclone-model.js</code></p>
+</div></div>
+<script>
+(function () {
+  var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+  var box = document.getElementById('qrbox'), url = document.getElementById('qrurl'), sel = document.getElementById('qrsel'), canvas;
+  function draw() {
+    var target = base + (sel.value === 'index.html' ? '' : sel.value);
+    url.textContent = target;
+    var qr = qrcode(0, 'M'); qr.addData(target); qr.make();
+    var n = qr.getModuleCount(), scale = 10, quiet = 4, size = (n + quiet * 2) * scale;
+    canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
+    var c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, size, size); c.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var q = 0; q < n; q++) if (qr.isDark(r, q)) c.fillRect((q + quiet) * scale, (r + quiet) * scale, scale, scale);
+    box.innerHTML = ''; box.appendChild(canvas);
+  }
+  sel.addEventListener('change', draw); draw();
+  document.getElementById('qrdl').addEventListener('click', function () {
+    var a = document.createElement('a'); a.download = 'qr-simulador-ciclones-' + sel.value.replace('.html', '').replace('index', 'inicio') + '.png';
+    a.href = canvas.toDataURL('image/png'); a.click();
+  });
+})();
+</script>
+</body>
+</html>

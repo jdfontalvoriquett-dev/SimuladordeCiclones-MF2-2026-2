@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ciclón · Modo AR</title>
+<link rel="stylesheet" href="css/style.css">
+<style>html, body { background: transparent !important; } /* el video de la cámara va detrás del fondo */</style>
+<script src="lib/aframe.min.js"></script>
+<script src="lib/aframe-ar.js"></script>
+<script src="js/cyclone-model.js"></script>
+<script src="js/cyclone-sim.js"></script>
+<script src="js/ui.js"></script>
+</head>
+<body>
+<!-- Escena AR: cámara + marcador Hiro (patrón local en data/patt.hiro, sin depender de CDN) -->
+<a-scene vr-mode-ui="enabled: false" renderer="antialias: true; alpha: true; precision: medium"
+         arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; detectionMode: mono; maxDetectionRate: 60; patternRatio: 0.5; cameraParametersUrl: data/camera_para.dat"
+         embedded>
+  <a-marker id="marker" type="pattern" url="data/patt.hiro" smooth="true" smooth-count="8" smooth-tolerance="0.01" smooth-threshold="4">
+    <a-entity id="cyclone" cyclone-sim="mode: ar"></a-entity>
+  </a-marker>
+  <a-entity camera></a-entity>
+</a-scene>
+<div id="hud"></div>
+<script>
+(function () {
+  var scene = document.querySelector('a-scene');
+  var marker = document.getElementById('marker');
+  var booted = false;
+  function status(cls, txt) { var s = document.getElementById('status'); if (s) { s.className = cls; s.textContent = txt; } }
+  function boot() {
+    if (booted || !window.CycloneSim) return; booted = true;
+    CycloneUI.mount({ mode: 'ar' });
+    status('wait', '📷 Iniciando cámara… permite el acceso');
+    marker.addEventListener('markerFound', function () { status('ok', '✔ Marcador Hiro detectado'); window.__markerSeen = true; });
+    marker.addEventListener('markerLost', function () { status('wait', '🔍 Busca el marcador Hiro'); });
+    window.addEventListener('camera-error', function (e) { status('err', '⚠ No se pudo abrir la cámara. Usa HTTPS, permite la cámara o prueba el Modo Web.'); });
+    scene.addEventListener('camera-error', function () { status('err', '⚠ No se pudo abrir la cámara. Usa HTTPS, permite la cámara o prueba el Modo Web.'); });
+    window.addEventListener('camera-init', function () { status('wait', '🔍 Apunta al marcador Hiro'); });
+    scene.addEventListener('camera-init', function () { status('wait', '🔍 Apunta al marcador Hiro'); });
+  }
+  if (scene.hasLoaded) boot(); else scene.addEventListener('loaded', boot);
+  var t = setInterval(function () { if (window.CycloneSim) { boot(); clearInterval(t); } }, 150);
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { status('err', '⚠ Este navegador/URL no permite cámara. Abre la página por HTTPS.'); }, 600); });
+  }
+})();
+</script>
+</body>
+</html>
